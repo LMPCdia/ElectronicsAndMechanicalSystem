@@ -7,4 +7,4 @@ Seguridad: solo lee archivos de la carpeta; no abre puertos ni ejecuta código e
 3. Carpeta vigilada: `Documentos\FusionWatcher` (o variable `FUSION_WATCH_DIR`). Abrí un diseño antes de copiar STEP.
 ## Uso
 El agente deja `base.step`/`tapa.step` en esa carpeta y aparecen como componentes. Si regenera el mismo archivo, se importa otra copia: borrá la vieja.
-**No probado en Fusion real todavía**: primera prueba pendiente en tu máquina.
+Probado en Fusion (30-11-2026): si el diseño abierto rechaza la importación (p. ej. documento de pieza), abre la caja en un documento nuevo. Los mensajes salen en Ver → Comandos de texto.
