@@ -57,7 +57,7 @@ else {
     if (-not $json.PSObject.Properties["mcpServers"]) { $json | Add-Member -NotePropertyName mcpServers -NotePropertyValue ([pscustomobject]@{}) }
     $srv = [pscustomobject]@{ command = $Uvx; args = @("--from", $McpFrom, "fusion360-mcp-server", "--mode", "socket") }
     if ($json.mcpServers.PSObject.Properties["fusion360"]) { $json.mcpServers.fusion360 = $srv } else { $json.mcpServers | Add-Member -NotePropertyName fusion360 -NotePropertyValue $srv }
-    $json | ConvertTo-Json -Depth 20 | Set-Content -Path $Cfg -Encoding UTF8
+    [IO.File]::WriteAllText($Cfg, ($json | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))   # sin BOM: la app no lee JSON con BOM
     Ok "fusion360 agregado a $Cfg (copia de seguridad al lado). Reinicia la app de Claude."
 }
 
