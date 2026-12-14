@@ -91,7 +91,7 @@ else {
 if (Test-Path $CajaPy) { [Environment]::SetEnvironmentVariable("CAJA_PYTHON", $CajaPy, "User"); $env:CAJA_PYTHON = $CajaPy; Ok "CAJA_PYTHON=$CajaPy" }
 
 Paso "5/8 KiCad con Python (modulo pcbnew)"
-$kicads = Get-ChildItem "C:\Program Files\KiCad\*\bin\python.exe" -ErrorAction SilentlyContinue |
+$kicads = Get-ChildItem "C:\Program Files\KiCad\*\bin\python.exe", "$env:LOCALAPPDATA\Programs\KiCad\*\bin\python.exe", "$env:USERPROFILE\KiCad\*\bin\python.exe" -ErrorAction SilentlyContinue |
     Sort-Object { $v = ($_.Directory.Parent.Name -split '\.') + @('0', '0'); [int]($v[0] -replace '\D', '') * 1000 + [int]($v[1] -replace '\D', '') } -Descending
 $KiPy = $null
 foreach ($k in $kicads) {
