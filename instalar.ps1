@@ -11,6 +11,7 @@
 #   7. Si esta Claude Code (comando "claude"): agrega el marketplace, instala el plugin y registra el MCP
 #   8. Copia los complementos de Fusion si no estan
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"   # en PowerShell 5 la barra de progreso hace las descargas muchisimo mas lentas
 $Repo = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Tools = Join-Path $env:LOCALAPPDATA "equipo-ingenieria"
 $McpFrom = "git+https://github.com/faust-machines/fusion360-mcp-server@19b9f1e"
@@ -54,6 +55,7 @@ if (-not $Java) {
         # Java 21 portable (Eclipse Temurin JRE): un zip en la carpeta del instalador, sin winget ni administrador
         Aviso "no hay Java 17 o mas nuevo (Freerouting no anda con Java 8): descargo Java 21 portable"
         $zip = Join-Path $Tools "jre21.zip"
+        Write-Host "   ..  descargando unos 45 MB (1-2 minutos)"
         Invoke-WebRequest "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse" -OutFile $zip
         Expand-Archive -Path $zip -DestinationPath (Join-Path $Tools "java") -Force
         Remove-Item $zip
