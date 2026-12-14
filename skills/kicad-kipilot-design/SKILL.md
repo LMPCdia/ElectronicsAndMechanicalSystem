@@ -62,7 +62,7 @@ Si una función no está disponible, completar las etapas independientes y expli
 | `scripts/gen_enclosure.py` | JSON de la placa → base y tapa paramétricas (STEP/STL, CadQuery) con ventanas, postes y agujeros de LED |
 | `scripts/board_to_enclosure_json.py` | Exporta contorno, agujeros y posición/caja de cada huella para diseñar caja y soportes |
 
-Los scripts de PCB se ejecutan con el Python de KiCad (el que trae `pcbnew`). Reescribir un documento abierto en KiCad pisa o se pierde: trabajar con el editor cerrado y conservar copia previa.
+Los scripts de PCB se ejecutan con el Python de KiCad que trae `pcbnew` (en Windows: `%KICAD_PYTHON%`, lo deja el instalador; KiCad 10 ya no trae `pcbnew`, usar KiCad 9 u 8). El generador de cajas usa `%CAJA_PYTHON%` (entorno con CadQuery). Freerouting usa `%JAVA%` (Java 17+) y `%FREEROUTING_JAR%`. Reescribir un documento abierto en KiCad pisa o se pierde: trabajar con el editor cerrado y conservar copia previa.
 
 ## Entrega
 

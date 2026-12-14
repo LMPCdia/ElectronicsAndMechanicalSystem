@@ -1,6 +1,10 @@
 {
   "name": "equipo-ingenieria",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Equipo de ingeniería con agentes (director, electrónica, mecánica, validación, prototipado) que entrevista al usuario y lleva un producto desde la idea hasta placa KiCad, caja en Fusion y prototipo impreso.",
-  "author": {"name": "Lautaro Morel Penco"}
+  "author": {
+    "name": "Lautaro Morel Penco"
+  },
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/LMPCdia/ElectronicsAndMechanicalSystem"
 }

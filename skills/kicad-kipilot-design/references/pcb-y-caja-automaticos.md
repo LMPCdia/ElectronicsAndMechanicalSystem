@@ -1,6 +1,6 @@
 # PCB y caja automáticos (spec → esquema → PCB → caja)
 
-Cadena probada con la interfaz RS232 aislada (46 huellas, 27 redes). Todo corre con el Python de KiCad (`pcbnew`), salvo la caja (CadQuery, `pip install cadquery`).
+Cadena probada con la interfaz RS232 aislada (46 huellas, 27 redes). Todo corre con el Python de KiCad (`pcbnew`, variable `KICAD_PYTHON` en Windows; KiCad 10 ya no lo trae), salvo la caja (CadQuery, variable `CAJA_PYTHON`). Freerouting necesita Java 17+ (variable `JAVA`).
 
 ## Pasos
 1. **spec.py** (PARTS, FOOT, HEADERS, NOTES): fuente única. `kicad_sch_builder.py spec.py PlacaX.kicad_sch` → esquema. `netlist_check.py` → redes coherentes.
