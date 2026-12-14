@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 # Que hace (cada paso se salta si ya esta hecho):
 #   1. uv (para el servidor MCP de Fusion y el entorno de CadQuery)
-#   2. Java 17 o mas nuevo (Freerouting no corre con Java 8): si falta, instala OpenJDK 21 con winget; variable JAVA
+#   2. Java 17 o mas nuevo (Freerouting no corre con Java 8): si falta, baja Java 21 portable (Temurin); variable JAVA
 #   3. Freerouting 1.9.0 en %LOCALAPPDATA%\equipo-ingenieria\ y variable FREEROUTING_JAR
 #   4. Entorno de Python con CadQuery para el generador de cajas; variable CAJA_PYTHON
 #   5. Busca un KiCad cuyo Python tenga el modulo pcbnew; variables KICAD_PYTHON, KICAD_FOOTPRINT_DIR, KICAD_SYMBOL_DIR
@@ -49,14 +49,21 @@ $cands = @((Get-Command java -All -ErrorAction SilentlyContinue | ForEach-Object
                          "C:\Program Files\Java\jdk-*\bin\java.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName)
 $Java = $cands | Where-Object { $_ } | Select-Object -Unique | Where-Object { (Version-Java $_) -ge 17 } | Select-Object -First 1
 if (-not $Java) {
-    Aviso "no hay Java 17 o mas nuevo (Freerouting no anda con Java 8): instalo OpenJDK 21"
-    winget install --id Microsoft.OpenJDK.21 -e --accept-source-agreements --accept-package-agreements --silent
-    $Java = Get-ChildItem "C:\Program Files\Microsoft\jdk-21*\bin\java.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+    $Java = Get-ChildItem (Join-Path $Tools "java\*\bin\java.exe") -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+    if (-not $Java) {
+        # Java 21 portable (Eclipse Temurin JRE): un zip en la carpeta del instalador, sin winget ni administrador
+        Aviso "no hay Java 17 o mas nuevo (Freerouting no anda con Java 8): descargo Java 21 portable"
+        $zip = Join-Path $Tools "jre21.zip"
+        Invoke-WebRequest "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse" -OutFile $zip
+        Expand-Archive -Path $zip -DestinationPath (Join-Path $Tools "java") -Force
+        Remove-Item $zip
+        $Java = Get-ChildItem (Join-Path $Tools "java\*\bin\java.exe") -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+    }
 }
 if ($Java) {
     [Environment]::SetEnvironmentVariable("JAVA", $Java, "User"); $env:JAVA = $Java
     Ok "JAVA=$Java (version $(Version-Java $Java)); el Java viejo del PATH no se toca"
-} else { Aviso "no pude instalar Java 21: instalalo a mano (winget install Microsoft.OpenJDK.21) y volve a correr el script" }
+} else { Aviso "no pude conseguir Java 21: bajalo de https://adoptium.net (Temurin 21) y volve a correr el script" }
 
 Paso "3/8 Freerouting"
 $Jar = Join-Path $Tools "freerouting-1.9.0.jar"
