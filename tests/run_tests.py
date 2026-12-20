@@ -126,9 +126,8 @@ def pcb_ruteada_rs232():
             n = str(p.GetNetname())
             if n and not n.startswith("unconn"): got[n].add((f.GetReference(), p.GetNumber()))
     assert dict(exp) == dict(got), "redes PCB distintas a la spec"
-    f = os.path.join(TMP, "drc.rpt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.WriteDRCReport(b, f, MM, True)
-    txt = open(f).read(); assert "Found 0 unconnected pads" in txt, "pads sin conectar"
-    for k in ("[clearance]", "[shorting_items]", "[tracks_crossing]"): assert k not in txt, k
+    tipos, sin = cross90.drc_file(os.path.join(out, "placa.kicad_pcb")); assert sin == 0, "pads sin conectar: %d" % sin
+    for k in ("clearance", "shorting_items", "tracks_crossing"): assert not tipos[k], (k, tipos[k])
     rest = cross90.crossings(b, cross90.hf_matcher(L["hf_nets"]), "alguna")
     linea = [l for l in r.stdout.splitlines() if "cruces HF" in l]
     return "redes %d/%d, 0 sin conectar, 0 esquinas 90, %s, cruces HF restantes %d" % (len(got), len(exp), linea[-1] if linea else "", len(rest))
@@ -179,9 +178,8 @@ def colocacion_y_ruteo_automaticos():
     assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
     b = pcbnew.LoadBoard(os.path.join(out, "placa.kicad_pcb"))
     assert corner45.issues(corner45.load(b)) == []
-    f = os.path.join(TMP, "drc_auto.rpt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.WriteDRCReport(b, f, MM, True)
-    txt = open(f).read(); assert "Found 0 unconnected pads" in txt
-    for k in ("[clearance]", "[shorting_items]", "[tracks_crossing]", "[copper_edge_clearance]"): assert k not in txt, k
+    tipos, sin = cross90.drc_file(os.path.join(out, "placa.kicad_pcb")); assert sin == 0, "pads sin conectar: %d" % sin
+    for k in ("clearance", "shorting_items", "tracks_crossing", "copper_edge_clearance"): assert not tipos[k], (k, tipos[k])
     return "placa sin posiciones manuales: 0 sin conectar, 0 errores de cobre, 0 esquinas 90"
 
 print("\n=== Resultados ===")

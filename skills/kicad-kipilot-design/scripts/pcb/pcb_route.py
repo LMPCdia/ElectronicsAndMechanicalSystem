@@ -20,14 +20,22 @@ def export_dsn(src, dst, L):
     R = L.get("route", {}); w = int(R.get("width", 0.25) * 1000); cl = int(R.get("clearance", 0.25) * 1000)
     pw = R.get("power_nets", []); pww = int(R.get("power_width", 0.4) * 1000); via = R.get("via", [0.6, 0.3])
     b = pcbnew.LoadBoard(src); pcbnew.ExportSpecctraDSN(b, dst); t = open(dst).read()
-    t = re.sub(r"\(width 200\)", "(width %d)" % w, t); t = re.sub(r"\(clearance 200\.1\)", "(clearance %d)" % cl, t)
-    m = re.search(r"\(class kicad_default \"\"(.*?)\n      \(circuit", t, re.S)
-    allnets = m.group(1).split(); rest = [n for n in allnets if n not in pw]; pwn = [n for n in pw if n in allnets]
-    vn = "Via[0-1]_%d:%d_um" % (int(via[0] * 1000), int(via[1] * 1000))
+    t = re.sub(r"\(width 200\)", "(width %d)" % w, t); t = re.sub(r"\(clearance 200(\.1)?\)", "(clearance %d)" % cl, t)
+    # bloque de la clase por defecto: KiCad 7 escribe (class kicad_default "" redes...), KiCad 9 (class kicad_default redes...)
+    s0 = t.index("(class kicad_default"); d = 0; e0 = s0
+    while True:
+        if t[e0] == "(": d += 1
+        elif t[e0] == ")":
+            d -= 1
+            if d == 0: break
+        e0 += 1
+    cab = t[s0 + len("(class kicad_default"):t.index("(circuit", s0)]
+    allnets = [n for n in cab.split() if n != '""']; rest = [n for n in allnets if n not in pw]; pwn = [n for n in pw if n in allnets]
+    mv = re.search(r"\(use_via ([^)]+)\)", t[s0:e0])           # el nombre de via tal cual lo escribio KiCad (con o sin comillas)
+    vn = mv.group(1).strip() if mv else '"Via[0-1]_%d:%d_um"' % (int(via[0] * 1000), int(via[1] * 1000))
     cls = '(class kicad_default ""\n      %s\n      (circuit\n        (use_via %s)\n      )\n      (rule\n        (width %d)\n        (clearance %d)\n      )\n    )' % (" ".join(rest), vn, w, cl)
     if pwn: cls += '\n    (class power ""\n      %s\n      (circuit\n        (use_via %s)\n      )\n      (rule\n        (width %d)\n        (clearance %d)\n      )\n    )' % (" ".join(pwn), vn, pww, cl)
-    s = t.index("(class kicad_default"); e = t.index("\n    )\n  )\n  (wiring", s) + len("\n    )")
-    t = t[:s] + cls + t[e:]
+    t = t[:s0] + cls + t[e0 + 1:]
     ko = "".join("    (keepout \"\" (rect %s %d %d %d %d))\n" % (ly, x1 * 1000, -y1 * 1000, x2 * 1000, -y2 * 1000)
                  for (x1, y1, x2, y2) in L.get("keepouts", []) for ly in ("F.Cu", "B.Cu"))
     t = t.replace("    (boundary", ko + "    (boundary", 1)

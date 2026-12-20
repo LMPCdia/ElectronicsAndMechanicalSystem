@@ -14,7 +14,7 @@ layout.json:
 Correccion: la pista que se modifica da un desvio en S (sin esquinas a 90 grados) para cruzar la otra en
 perpendicular a lo largo de 2*h mm. Cada desvio se valida con el DRC de KiCad (separaciones, cortos, cruces en
 la misma capa); si empeora el DRC se deshace y el cruce queda informado como "sin resolver"."""
-import sys, os, math, json, fnmatch, tempfile, re, subprocess, collections
+import sys, os, math, json, fnmatch, tempfile, re, subprocess, collections, shutil
 import pcbnew
 from pcbnew import FromMM as mm
 
@@ -72,15 +72,39 @@ _DRC = ("import sys\ntry:\n    import wx; wx.DisableAsserts()   # KiCad 9 en Win
         "u = (pcbnew.EDA_UNITS_MM if hasattr(pcbnew, 'EDA_UNITS_MM') else pcbnew.EDA_UNITS_MILLIMETRES)\n"
         "pcbnew.WriteDRCReport(b, sys.argv[2], u, True)\n")
 
-def drc_count(b):
-    """DRC en un proceso aparte sobre una copia guardada: el DRC en memoria tras borrar pistas hace segfault en pcbnew 7"""
-    d = tempfile.mkdtemp(); f = os.path.join(d, "t.kicad_pcb"); rpt = os.path.join(d, "drc.rpt")
-    b.Save(f); r = subprocess.run([sys.executable, "-c", _DRC, f, rpt], capture_output=True, text=True)
+def _kicad_cli():
+    d = os.path.dirname(sys.executable)
+    for n in ("kicad-cli.exe", "kicad-cli"):
+        if os.path.exists(os.path.join(d, n)): return os.path.join(d, n)
+    return shutil.which("kicad-cli")
+
+def drc_file(path):
+    """DRC de una placa guardada -> (Counter de tipos de violacion, pads sin conectar).
+    Usa kicad-cli (KiCad 8+, sin ventanas de aviso); si no esta, el informe de pcbnew en un proceso aparte (KiCad 7)."""
+    d = tempfile.mkdtemp(); cli = _kicad_cli()
+    if cli:
+        out = os.path.join(d, "drc.json")
+        base = [cli, "pcb", "drc", "--format", "json", "--units", "mm", "--all-track-errors", "-o", out]
+        r = subprocess.run(base + ["--refill-zones", path], capture_output=True, text=True)
+        if not os.path.exists(out):
+            r = subprocess.run(base + [path], capture_output=True, text=True)
+        if os.path.exists(out):
+            j = json.load(open(out, encoding="utf-8"))
+            tipos = collections.Counter(v.get("type", "?") for v in j.get("violations", []))
+            return tipos, len(j.get("unconnected_items", []))
+    rpt = os.path.join(d, "drc.rpt")
+    r = subprocess.run([sys.executable, "-c", _DRC, path, rpt], capture_output=True, text=True)
     if r.returncode: raise RuntimeError("DRC fallo: " + r.stderr[-600:])
     txt = open(rpt, errors="ignore").read()
-    sev = sum(len(re.findall(r"^\[" + k + r"\]", txt, re.M)) for k in SEVERE)
+    tipos = collections.Counter(re.findall(r"^\[(\w+)\]", txt, re.M))
     m = re.search(r"Found (\d+) unconnected", txt)
-    return sev + (int(m.group(1)) if m else 0)
+    return tipos, (int(m.group(1)) if m else 0)
+
+def drc_count(b):
+    """errores graves + pads sin conectar, sobre una copia guardada (el DRC en memoria tras borrar pistas falla en pcbnew 7)"""
+    f = os.path.join(tempfile.mkdtemp(), "t.kicad_pcb"); b.Save(f)
+    tipos, sin = drc_file(f)
+    return sum(tipos[k] for k in SEVERE) + sin
 
 def _pt(v): return (pcbnew.ToMM(v.x), pcbnew.ToMM(v.y))
 def _k(p): return (round(p[0], 3), round(p[1], 3))
