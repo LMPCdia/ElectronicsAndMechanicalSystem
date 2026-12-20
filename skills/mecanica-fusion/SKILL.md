@@ -4,7 +4,9 @@ description: Diseña caja, soportes y montaje de una placa KiCad y los lleva a F
 ---
 # Mecánica y Fusion
 
-Flujo: `board_to_enclosure_json.py` → `placa.json` → `gen_enclosure.py` (CadQuery) → `base/tapa.step|stl` → carpeta vigilada de Fusion.
+Flujo: `board_to_enclosure_json.py` → `placa.json` → **caja construida en Fusion** con operaciones nativas (`scripts/fusion_caja.py` + `scripts/caja_plan.py`, por el MCP de Fusion). Queda todo en la línea de tiempo (bocetos, extrusiones, cortes, redondeos) y el usuario lo edita a mano. CadQuery (`gen_enclosure.py`) es solo la alternativa sin Fusion.
+
+Cómo ejecutarlo con el MCP (`execute_code`): mandar en una sola llamada el texto de `caja_plan.py` + `fusion_caja.py` + `DATOS = '<json de la placa, solo contorno/espesor_pcb/agujeros_montaje/huellas>'` + `construir(json.loads(DATOS), cfg, nuevo_documento=True, nombre="Caja X")`. Devuelve componentes, ventanas, LEDs, medidas y el reporte de alturas estimadas. Verificar después con `render_view` (vista iso) y `get_scene_info`.
 
 1. Pedir al usuario: alturas reales de conectores/componentes altos, método de fijación (tornillos M3, encastre), conectores que deben salir, material e impresora (tolerancias).
 2. Cargar `altura_mm` reales (datasheet) en el JSON; las alturas por defecto son **estimadas**.
