@@ -8,7 +8,7 @@
       "name": "equipo-ingenieria",
       "source": "./",
       "description": "Equipo de agentes de ingeniería: de la idea a placa KiCad, caja en Fusion y prototipo.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ],
   "description": "Plugins de ingeniería electrónica y mecánica de Lautaro Morel Penco (KiCad, Fusion, prototipado)."

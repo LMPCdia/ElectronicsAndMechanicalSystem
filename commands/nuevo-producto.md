@@ -1,4 +1,4 @@
 ---
-description: Arranca un proyecto de producto con el equipo de ingeniería (entrevista inicial + brief)
+description: Arranca un producto con el equipo de ingeniería: entrevista hasta que esté claro, brief.md y plan por etapas
 ---
-Cargá la skill `proyecto-producto` y seguila: entrevistá al usuario por bloques (no todo junto), escribí `brief.md` en la carpeta del proyecto y proponé el plan por etapas con los agentes. Argumento opcional: idea inicial → $ARGUMENTS
+Cargá la skill `proyecto-producto` y seguila al pie de la letra: entrevistá por bloques hasta que la lista de claridad no tenga ❌, mostrá el resumen y esperá el "sí" antes de escribir `brief.md` y proponer el plan. Idea inicial (si la dio): $ARGUMENTS

@@ -16,10 +16,13 @@ Reglas de diseño incluidas: pistas **sin esquinas de 90°** (chaflán 45°), **
 
 ## Requisitos
 - Windows 10/11 (los scripts también corren en Linux/Mac, el instalador es para Windows).
-- **KiCad 9 u 8** (los scripts usan el módulo `pcbnew` de Python, que KiCad 10 ya no trae; pueden convivir).
+- **KiCad 9 u 8** (los scripts usan el módulo `pcbnew` de Python, que las versiones de desarrollo de KiCad 10/11 ya no traen; convive con la versión que uses para diseñar).
 - **Autodesk Fusion** (opcional, para ver y editar la caja).
 - **Claude Code** para los agentes y el comando `/nuevo-producto`. En la app de Claude se puede usar solo la skill de KiCad (ver abajo).
 - Java 17+, Freerouting y CadQuery: los instala el instalador.
+
+## Cómo se usa
+En Claude Code: `/nuevo-producto` (o contale tu idea). El director te entrevista de a pocas preguntas hasta que esté todo claro, te muestra el resumen y arranca recién cuando decís que sí. Después avanza por etapas y te pide aprobación en cada punto clave: lista de materiales, colocación de piezas y caja en Fusion.
 
 ## Instalar (Windows)
 1. Cloná o descargá este repositorio.
@@ -35,8 +38,8 @@ Solo la skill en la app de Claude: subir `dist/kicad-kipilot-design.zip` como sk
 - `fusion-mcp/`: complemento del MCP de Fusion ([faust-machines/fusion360-mcp-server](https://github.com/faust-machines/fusion360-mcp-server), MIT) con un parche de seguridad propio; ver su README.
 - `tests/run_tests.py`: pruebas (con el Python de KiCad; `--rapido` saltea el ruteo completo).
 
-## Estado (v0.2)
-Probado de punta a punta con una interfaz RS232 aislada: esquema, colocación y ruteo automáticos, caja y apertura en Fusion. Las alturas de componentes de la caja son estimadas; revisá siempre el diseño antes de fabricar. Es una herramienta de diseño: no reemplaza la revisión de un ingeniero.
+## Estado (v0.3)
+Probado de punta a punta en Windows con KiCad 9 y una interfaz RS232 aislada: esquema, colocación y ruteo automáticos (todos los tests pasan) y caja en Fusion. Las alturas de componentes de la caja son estimadas; revisá siempre el diseño antes de fabricar. Es una herramienta de diseño: no reemplaza la revisión de un ingeniero.
 
 ## Licencia
 GPL v3 (ver `LICENSE`). Podés usarlo, modificarlo y compartirlo; si distribuís una versión modificada, tiene que ser con la misma licencia y con el código disponible. `fusion-mcp/` mantiene su licencia MIT original.
