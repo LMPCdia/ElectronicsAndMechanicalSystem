@@ -244,5 +244,7 @@ if __name__ == "__main__":
     seed = int(a[a.index("--semilla") + 1]) if "--semilla" in a else 1
     L, P, malos = colocar(spec, R, seed)
     json.dump(L, open(out, "w"), indent=1); print("layout:", out)
-    if "--png" in a: vista(L, P, a[a.index("--png") + 1], R); print("vista:", a[a.index("--png") + 1])
+    if "--png" in a:
+        try: vista(L, P, a[a.index("--png") + 1], R); print("vista:", a[a.index("--png") + 1])
+        except ImportError: print("vista PNG salteada: este Python no tiene matplotlib (el layout se genero igual)")
     sys.exit(1 if malos else 0)
