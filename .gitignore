@@ -5,3 +5,4 @@ __pycache__/
 fp-info-cache
 *.tar.gz
 logs/
+tests/salida/

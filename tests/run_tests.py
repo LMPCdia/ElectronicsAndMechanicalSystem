@@ -113,11 +113,14 @@ def pcb_ruteada_rs232():
     if not os.path.exists(jar): return "skip"
     L = json.load(open(os.path.join(EJ, "layout.json")))
     L["hf_nets"] = ["EQ_TX", "HC_OUT", "OPTO_OUT", "HF_RXD", "RX_TTL"]; L["hf_cross"] = {"modo": "alguna"}   # ejercita la regla
-    lay = os.path.join(TMP, "layout_hf.json"); json.dump(L, open(lay, "w")); out = os.path.join(TMP, "rs232")
+    out = os.path.join(ROOT, "tests", "salida", "rs232"); os.makedirs(out, exist_ok=True)   # queda para inspeccionar
+    lay = os.path.join(out, "layout_hf.json"); json.dump(L, open(lay, "w"))
     r = subprocess.run([sys.executable, os.path.join(PCB, "make_pcb.py"), os.path.join(EJ, "spec.py"), lay, out, "--jar", jar], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
     b = pcbnew.LoadBoard(os.path.join(out, "placa.kicad_pcb"))
-    assert corner45.issues(corner45.load(b)) == [], "hay esquinas a 90"
+    S = corner45.load(b); iss = corner45.issues(S)
+    log = [l for l in r.stdout.splitlines() if "chaflan" in l or "cruces" in l or "esquinas" in l]
+    assert iss == [], "%d esquinas a 90: %s | %s" % (len(iss), ["%s (%.2f, %.2f) capa %s red %s" % (k[0], k[5][0], k[5][1], S[k[1]][3], b.FindNet(S[k[1]][4]).GetNetname()) for k in iss[:12]], log)
     m = spec(); exp = collections.defaultdict(set); got = collections.defaultdict(set)
     for (_, lib, ref, val, u, X, Y, n) in m.PARTS:
         for p, net in n.items(): exp["/" + net].add((ref, p))
