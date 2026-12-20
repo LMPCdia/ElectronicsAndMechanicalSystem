@@ -8,7 +8,7 @@ PARTS = P = []   # (bloque, lib, ref, valor, unit, X, Y, {pin: red})
 def part(blk, lib, ref, val, X, Y, nets, unit=1): P.append((blk, lib, ref, val, unit, X, Y, nets))
 G = "Device:"
 # ---------------- LADO EQUIPO (aislado) ----------------
-part("iso", "Connector:DE9_Receptacle", "J1", "DB9 hembra (equipo)", 35.56, 50.8, {"3": "EQ_TX", "5": "GND_ISO"})
+part("iso", "Connector:DE9_Socket", "J1", "DB9 hembra (equipo)", 35.56, 50.8, {"3": "EQ_TX", "5": "GND_ISO"})
 part("iso", G+"R", "R1", "100R", 50.8, 50.8, {"1": "EQ_TX", "2": "EQ_A"})
 part("iso", G+"D_TVS", "D1", "P6KE15CA", 76.2, 50.8, {"1": "EQ_TX", "2": "GND_ISO"})
 part("iso", G+"Polyfuse", "F1", "PTC 50mA/100mA", 101.6, 50.8, {"1": "EQ_A", "2": "EQ_RIN"})
@@ -47,7 +47,7 @@ part("hf", G+"C_Polarized", "C7", "1uF", 297.18, 91.44, {"1": "U2_C2P", "2": "U2
 part("hf", G+"C_Polarized", "C8", "1uF", 281.94, 121.92, {"1": "U2_VP", "2": "GND_HF"})
 part("hf", G+"C_Polarized", "C9", "1uF", 297.18, 121.92, {"1": "GND_HF", "2": "U2_VM"})
 part("hf", G+"C", "C10", "100nF", 365.76, 91.44, {"1": "5V_HF", "2": "GND_HF"})
-part("hf", "Connector:DE9_Plug", "J2", "DB9 hacia HF2211A", 391.16, 50.8, {"2": "HF_RXD", "5": "GND_HF"})
+part("hf", "Connector:DE9_Pins", "J2", "DB9 hacia HF2211A", 391.16, 50.8, {"2": "HF_RXD", "5": "GND_HF"})
 part("hf", G+"R", "R3", "1k pull-up", 264.16, 170.18, {"1": "5V_HF", "2": "OPTO_OUT"})
 part("hf", G+"R", "R4", "1k LED datos", 289.56, 170.18, {"1": "5V_HF", "2": "LED3_A"})
 part("hf", G+"LED", "D4", "LED datos", 289.56, 195.58, {"1": "OPTO_OUT", "2": "LED3_A"})
@@ -66,7 +66,7 @@ RES, RES7 = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "R
 CD, CP5 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 LED = "LED_THT:LED_D3.0mm"; TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 DSUB = "Connector_Dsub:DSUB-9_%s_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm"
-FOOT = {"J1": DSUB % "Female", "J2": DSUB % "Male",
+FOOT = {"J1": DSUB % "Socket", "J2": DSUB % "Pins",
         "D1": "Diode_THT:D_DO-15_P12.70mm_Horizontal", "F1": "Fuse:Fuse_Bourns_MF-RG300",
         "U1": "Package_DIP:DIP-16_W7.62mm_Socket", "U2": "Package_DIP:DIP-16_W7.62mm_Socket",
         "U3": "Package_DIP:DIP-14_W7.62mm_Socket", "U4": "Package_DIP:DIP-8_W7.62mm_Socket",

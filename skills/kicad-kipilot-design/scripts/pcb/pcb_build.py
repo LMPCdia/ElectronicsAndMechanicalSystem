@@ -13,6 +13,7 @@ import pcbnew
 from pcbnew import FromMM as mm
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from kicad_sch_builder import uid
+from kicad_alias import candidatos, FP
 
 def fp_dir():
     for d in [os.environ.get("KICAD_FOOTPRINT_DIR", "")] + sorted(glob.glob(r"C:\Program Files\KiCad\*\share\kicad\footprints"), key=lambda d: [int(x) for x in re.findall(r"\d+", d.split("KiCad")[1].split("\\")[1])], reverse=True) \
@@ -24,7 +25,7 @@ def load_spec(path):
     sp = importlib.util.spec_from_file_location("spec", path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 
 def build(spec, L, out):
-    FP = fp_dir(); b = pcbnew.BOARD(); nets = {}
+    FP_DIR = fp_dir(); b = pcbnew.BOARD(); nets = {}
     def net(n):
         if n not in nets: nets[n] = pcbnew.NETINFO_ITEM(b, n); b.Add(nets[n])
         return nets[n]
@@ -40,8 +41,10 @@ def build(spec, L, out):
     for ref, (val, pads, u0) in refs.items():
         if ref not in spec.FOOT: raise SystemExit("Falta footprint para " + ref)
         if ref not in L["pos"]: raise SystemExit("Falta posicion en layout para " + ref)
-        lib, name = spec.FOOT[ref].split(":")
-        f = pcbnew.FootprintLoad(FP + lib + ".pretty", name)
+        lib, name = spec.FOOT[ref].split(":"); f = None
+        for n in candidatos(name, FP):             # tolera renombres entre versiones (DSUB Female->Socket, ...)
+            if os.path.exists(FP_DIR + lib + ".pretty" + os.sep + n + ".kicad_mod"):
+                f = pcbnew.FootprintLoad(FP_DIR + lib + ".pretty", n); break
         if f is None: raise SystemExit("Huella no encontrada: " + spec.FOOT[ref])
         x, y, rot = (L["pos"][ref] + [0])[:3]
         f.SetReference(ref); f.SetValue(val); f.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y))); f.SetOrientationDegrees(rot)
@@ -52,7 +55,7 @@ def build(spec, L, out):
         f.SetPath(pcbnew.KIID_PATH("/" + uid("sym", ref, u0)))
         f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8))); f.Reference().SetTextThickness(mm(0.12)); f.Value().SetVisible(False)
     for i, (hx, hy) in enumerate(L.get("holes", [])):
-        f = pcbnew.FootprintLoad(FP + L.get("hole_fp", "MountingHole:MountingHole_3.2mm_M3").split(":")[0] + ".pretty",
+        f = pcbnew.FootprintLoad(FP_DIR + L.get("hole_fp", "MountingHole:MountingHole_3.2mm_M3").split(":")[0] + ".pretty",
                                  L.get("hole_fp", "MountingHole:MountingHole_3.2mm_M3").split(":")[1])
         f.SetReference("H%d" % (i + 1)); f.SetValue("M3"); f.SetPosition(pcbnew.VECTOR2I(mm(hx), mm(hy))); b.Add(f)
         f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8))); f.Value().SetVisible(False)

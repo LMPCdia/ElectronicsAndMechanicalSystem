@@ -71,6 +71,27 @@ def _find(libname, sym):
     i = t.index("(", m.start())
     return t[i:_span(t, i) + 1]
 
+def resolver_libid(libid):
+    """devuelve el lib_id que existe en las bibliotecas instaladas (tolera renombres entre versiones de KiCad)"""
+    from kicad_alias import candidatos, SYM
+    lib, name = libid.split(":")
+    for n in candidatos(name, SYM):
+        try: _find(lib, n); return lib + ":" + n
+        except (KeyError, FileNotFoundError): pass
+    raise SystemExit("Simbolo no encontrado en esta version de KiCad: " + libid)
+
+def resolver_fp(fpid, fpdir=None):
+    """lo mismo para huellas, si se conoce la carpeta de huellas; si no, devuelve el pedido"""
+    import os, glob
+    from kicad_alias import candidatos, FP
+    dirs = [fpdir] if fpdir else [os.environ.get("KICAD_FOOTPRINT_DIR", "")] + sorted(glob.glob(r"C:\Program Files\KiCad\*\share\kicad\footprints"), reverse=True) + ["/usr/share/kicad/footprints"]
+    d = next((x for x in dirs if x and os.path.isdir(x)), None)
+    if not d: return fpid
+    lib, name = fpid.split(":")
+    for n in candidatos(name, FP):
+        if os.path.exists(os.path.join(d, lib + ".pretty", n + ".kicad_mod")): return lib + ":" + n
+    return fpid
+
 def flat_symbol(libid):
     """devuelve (texto_simbolo_embebido, props{nombre:(valor,x,y,ang)}) resolviendo 'extends'"""
     lib, name = libid.split(":")
@@ -109,6 +130,9 @@ def build(parts, footprints, title="", rev="A", company="", paper="A3", project=
           root_uuid=None, notes=(), headers=()):
     """parts: [(blk, libid, ref, value, unit, X, Y, {pin:red})]; footprints: {ref: 'Lib:Footprint'}"""
     root = root_uuid or "5b238fdd-67aa-4526-ac19-944940be3fe6"   # uuid raiz del proyecto PlacaV1.1
+    _res = {}
+    parts = [tuple(p[:1]) + (_res.setdefault(p[1], resolver_libid(p[1])),) + tuple(p[2:]) for p in parts]
+    footprints = {r: resolver_fp(f) for r, f in footprints.items()}
     libs = {}; propsmap = {}
     for p in parts:
         if p[1] not in libs: libs[p[1]], propsmap[p[1]] = flat_symbol(p[1])

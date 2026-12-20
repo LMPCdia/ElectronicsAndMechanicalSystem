@@ -17,6 +17,8 @@ orientada para que cada pad quede del lado de su red. El resto se ubica con reco
 longitud de las conexiones (masa con poco peso: va al plano) sin solapar courtyards ni salir de su zona."""
 import sys, os, re, json, math, random, glob, importlib.util, collections
 import pcbnew
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from kicad_alias import candidatos, FP as FPA
 from pcbnew import ToMM
 
 GAP = 0.6           # separacion minima entre courtyards (mm)
@@ -38,7 +40,10 @@ def rot_vec(v, deg):  # rotacion de KiCad (antihoraria en pantalla, Y hacia abaj
 
 class Pieza:
     def __init__(s, ref, fpid, pads):
-        lib, name = fpid.split(":"); f = pcbnew.FootprintLoad(fp_dir() + lib + ".pretty", name)
+        lib, name = fpid.split(":"); f = None; d = fp_dir()
+        for n in candidatos(name, FPA):            # tolera renombres entre versiones de KiCad
+            if os.path.exists(d + lib + ".pretty" + os.sep + n + ".kicad_mod"):
+                f = pcbnew.FootprintLoad(d + lib + ".pretty", n); name = n; break
         if f is None: raise SystemExit("Huella no encontrada: " + fpid)
         s.ref, s.fpid, s.name, s.nets = ref, fpid, name, pads   # pads: {num: red}
         s.geo = {}
