@@ -7,6 +7,9 @@ layout.json (ademas de lo de pcb_build):
  "zones": [{"net": "GND_ISO", "x1": .., "y1": .., "x2": .., "y2": ..}, ...]   # planos en F.Cu y B.Cu
  "hf_nets": ["PWM*", ...], "hf_cross": {"modo": "ambas"}   # cruces PWM/HF a 90 grados (ver cross90.py)
 Variables: FREEROUTING_JAR, JAVA. En Linux sin pantalla se usa xvfb-run si existe. No hace DRC: eso solo si el usuario lo pide."""
+try:
+    import wx; wx.DisableAsserts()   # KiCad 9 en Windows: evita ventanas de aviso de wxWidgets
+except Exception: pass
 import sys, os, re, json, shutil, subprocess, math
 import pcbnew
 from pcbnew import FromMM as mm

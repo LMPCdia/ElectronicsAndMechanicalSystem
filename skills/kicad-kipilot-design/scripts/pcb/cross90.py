@@ -66,7 +66,8 @@ def crossings(b, is_hf, modo="ambas", tol=2.0):
 
 SEVERE = ("clearance", "shorting_items", "tracks_crossing", "hole_clearance", "copper_edge_clearance", "via_dangling")
 
-_DRC = ("import sys, pcbnew\nb = pcbnew.LoadBoard(sys.argv[1])\n"
+_DRC = ("import sys\ntry:\n    import wx; wx.DisableAsserts()   # KiCad 9 en Windows: aviso de wx al fechar el informe\nexcept Exception: pass\n"
+        "import pcbnew\nb = pcbnew.LoadBoard(sys.argv[1])\n"
         "if len(list(b.Zones())): pcbnew.ZONE_FILLER(b).Fill(b.Zones())\n"
         "u = (pcbnew.EDA_UNITS_MM if hasattr(pcbnew, 'EDA_UNITS_MM') else pcbnew.EDA_UNITS_MILLIMETRES)\n"
         "pcbnew.WriteDRCReport(b, sys.argv[2], u, True)\n")

@@ -4,6 +4,9 @@ python make_pcb.py spec.py layout.json carpeta_salida [--jar freerouting.jar] [-
 Si el JSON no trae "pos" se toma como reglas de colocacion automatica (autoplace.py): se coloca, se rutea y,
 si quedan pads sin conectar, se reintenta con otra semilla. Ejecutar con el Python de KiCad.
 Salidas: <carpeta>/layout_usado.json, vista_colocacion.png (si es automatica), placa_sin_rutear.kicad_pcb, placa.kicad_pcb"""
+try:
+    import wx; wx.DisableAsserts()   # KiCad 9 en Windows: evita ventanas de aviso de wxWidgets
+except Exception: pass
 import sys, os, json, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); spec, lay, out = sys.argv[1:4]; rest = sys.argv[4:]
 n_sem = int(rest[rest.index("--semillas") + 1]) if "--semillas" in rest else 3

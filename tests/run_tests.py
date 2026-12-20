@@ -2,6 +2,9 @@
 """Tests del plugin. Correr con el Python de KiCad (pcbnew):  python tests/run_tests.py [--rapido]
 Variables: FREEROUTING_JAR (si falta, se salta el test de ruteo), KICAD_CLI, KICAD_SYMBOL_DIR, KICAD_FOOTPRINT_DIR.
 --rapido salta el ruteo completo de la placa RS232 (~1 min)."""
+try:
+    import wx; wx.DisableAsserts()   # KiCad 9 en Windows: evita ventanas de aviso de wxWidgets
+except Exception: pass
 import sys, os, json, math, subprocess, tempfile, importlib.util, collections, traceback
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SK = os.path.join(ROOT, "skills", "kicad-kipilot-design", "scripts"); PCB = os.path.join(SK, "pcb"); EJ = os.path.join(SK, "ejemplo_rs232")
