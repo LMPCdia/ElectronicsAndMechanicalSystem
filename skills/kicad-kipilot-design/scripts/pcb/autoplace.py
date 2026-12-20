@@ -153,8 +153,11 @@ def colocar(spec, R, seed=1, log=print):
     nets_de = {ref: [n for n in set(P[ref].nets.values()) if n in peso] for ref in P}
     lista = list(P.values())
     def fuera(pz):
-        x0, y0, x1, y1 = zona(pz) if pz.modo == "libre" else (-50, MARGEN, W + 50, H - MARGEN) if pz.modo in ("izq", "der") \
-            else (MARGEN, -50, W - MARGEN, H + 50) if pz.modo in ("arriba", "abajo") else (-50, MARGEN, W + 50, H - MARGEN)
+        zx0, zy0, zx1, zy1 = zona(pz)               # zona del lado de la barrera que le toca a la pieza
+        if pz.modo == "libre": x0, y0, x1, y1 = zx0, zy0, zx1, zy1
+        elif pz.modo in ("izq", "der"): x0, y0, x1, y1 = -50, zy0, W + 50, zy1      # el borde fija x; y libre en su zona
+        elif pz.modo in ("arriba", "abajo"): x0, y0, x1, y1 = zx0, -50, zx1, H + 50 # el borde fija y; x dentro de su lado
+        else: x0, y0, x1, y1 = -50, MARGEN, W + 50, H - MARGEN
         b = pz.box(); return max(0, x0 - b[0]) + max(0, y0 - b[1]) + max(0, b[2] - x1) + max(0, b[3] - y1)
     def choques(pz):
         b = pz.box(); s = sum(solape(b, o.box()) for o in lista if o is not pz) + sum(solape(b, o) for o in obst)

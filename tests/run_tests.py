@@ -9,6 +9,7 @@ sys.path[:0] = [PCB, SK]
 import pcbnew
 from pcbnew import FromMM as mm
 import corner45, cross90
+MM = (pcbnew.EDA_UNITS_MM if hasattr(pcbnew, 'EDA_UNITS_MM') else pcbnew.EDA_UNITS_MILLIMETRES)
 RES = []; TMP = tempfile.mkdtemp(prefix="tests_")
 
 def test(fn):
@@ -96,7 +97,8 @@ def cruce_sobre_chaflan():
 @test
 def esquema_desde_spec():
     out = os.path.join(TMP, "t.kicad_sch")
-    subprocess.run([sys.executable, os.path.join(SK, "kicad_sch_builder.py"), os.path.join(EJ, "spec.py"), out], check=True, capture_output=True)
+    r = subprocess.run([sys.executable, os.path.join(SK, "kicad_sch_builder.py"), os.path.join(EJ, "spec.py"), out], capture_output=True, text=True)
+    assert r.returncode == 0, "kicad_sch_builder: " + (r.stdout + r.stderr)[-800:]
     r = subprocess.run([sys.executable, os.path.join(SK, "netlist_check.py"), out, os.path.join(EJ, "spec.py")], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-600:] + r.stderr[-600:]
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "ok"
@@ -110,7 +112,7 @@ def pcb_ruteada_rs232():
     L["hf_nets"] = ["EQ_TX", "HC_OUT", "OPTO_OUT", "HF_RXD", "RX_TTL"]; L["hf_cross"] = {"modo": "alguna"}   # ejercita la regla
     lay = os.path.join(TMP, "layout_hf.json"); json.dump(L, open(lay, "w")); out = os.path.join(TMP, "rs232")
     r = subprocess.run([sys.executable, os.path.join(PCB, "make_pcb.py"), os.path.join(EJ, "spec.py"), lay, out, "--jar", jar], capture_output=True, text=True)
-    assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
+    assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
     b = pcbnew.LoadBoard(os.path.join(out, "placa.kicad_pcb"))
     assert corner45.issues(corner45.load(b)) == [], "hay esquinas a 90"
     m = spec(); exp = collections.defaultdict(set); got = collections.defaultdict(set)
@@ -121,7 +123,7 @@ def pcb_ruteada_rs232():
             n = str(p.GetNetname())
             if n and not n.startswith("unconn"): got[n].add((f.GetReference(), p.GetNumber()))
     assert dict(exp) == dict(got), "redes PCB distintas a la spec"
-    f = os.path.join(TMP, "drc.rpt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.WriteDRCReport(b, f, pcbnew.EDA_UNITS_MILLIMETRES, True)
+    f = os.path.join(TMP, "drc.rpt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.WriteDRCReport(b, f, MM, True)
     txt = open(f).read(); assert "Found 0 unconnected pads" in txt, "pads sin conectar"
     for k in ("[clearance]", "[shorting_items]", "[tracks_crossing]"): assert k not in txt, k
     rest = cross90.crossings(b, cross90.hf_matcher(L["hf_nets"]), "alguna")
@@ -171,10 +173,10 @@ def colocacion_y_ruteo_automaticos():
     out = os.path.join(TMP, "auto")
     r = subprocess.run([sys.executable, os.path.join(PCB, "make_pcb.py"), os.path.join(EJ, "spec.py"), os.path.join(EJ, "reglas.json"), out, "--jar", jar],
                        capture_output=True, text=True)
-    assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
+    assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
     b = pcbnew.LoadBoard(os.path.join(out, "placa.kicad_pcb"))
     assert corner45.issues(corner45.load(b)) == []
-    f = os.path.join(TMP, "drc_auto.rpt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.WriteDRCReport(b, f, pcbnew.EDA_UNITS_MILLIMETRES, True)
+    f = os.path.join(TMP, "drc_auto.rpt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.WriteDRCReport(b, f, MM, True)
     txt = open(f).read(); assert "Found 0 unconnected pads" in txt
     for k in ("[clearance]", "[shorting_items]", "[tracks_crossing]", "[copper_edge_clearance]"): assert k not in txt, k
     return "placa sin posiciones manuales: 0 sin conectar, 0 errores de cobre, 0 esquinas 90"

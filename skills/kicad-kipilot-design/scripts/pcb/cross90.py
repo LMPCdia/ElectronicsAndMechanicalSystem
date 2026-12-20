@@ -68,12 +68,14 @@ SEVERE = ("clearance", "shorting_items", "tracks_crossing", "hole_clearance", "c
 
 _DRC = ("import sys, pcbnew\nb = pcbnew.LoadBoard(sys.argv[1])\n"
         "if len(list(b.Zones())): pcbnew.ZONE_FILLER(b).Fill(b.Zones())\n"
-        "pcbnew.WriteDRCReport(b, sys.argv[2], pcbnew.EDA_UNITS_MILLIMETRES, True)\n")
+        "u = (pcbnew.EDA_UNITS_MM if hasattr(pcbnew, 'EDA_UNITS_MM') else pcbnew.EDA_UNITS_MILLIMETRES)\n"
+        "pcbnew.WriteDRCReport(b, sys.argv[2], u, True)\n")
 
 def drc_count(b):
     """DRC en un proceso aparte sobre una copia guardada: el DRC en memoria tras borrar pistas hace segfault en pcbnew 7"""
     d = tempfile.mkdtemp(); f = os.path.join(d, "t.kicad_pcb"); rpt = os.path.join(d, "drc.rpt")
-    b.Save(f); subprocess.run([sys.executable, "-c", _DRC, f, rpt], check=True, capture_output=True)
+    b.Save(f); r = subprocess.run([sys.executable, "-c", _DRC, f, rpt], capture_output=True, text=True)
+    if r.returncode: raise RuntimeError("DRC fallo: " + r.stderr[-600:])
     txt = open(rpt, errors="ignore").read()
     sev = sum(len(re.findall(r"^\[" + k + r"\]", txt, re.M)) for k in SEVERE)
     m = re.search(r"Found (\d+) unconnected", txt)
